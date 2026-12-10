@@ -22,6 +22,8 @@ import {
   pickNextQuestion,
   shouldFinish,
 } from './adaptive';
+import { computeUnderstanding } from './understanding';
+import UnderstandingMap from './understanding-map';
 
 /** 精密診断で使う問題（今は無料診断の10問だけ） */
 const POOL: readonly DiagnosisQuestion[] = freeDiagnosisQuestions;
@@ -73,7 +75,10 @@ export default function PreciseQuiz() {
             </span>
           </p>
         }
-      />
+      >
+        {/* 結果のあとに、単元ごとの理解度マップを出す（並びは教科書の順） */}
+        <UnderstandingMap units={computeUnderstanding(asked, answers, POOL)} />
+      </DiagnosisResult>
     );
   }
 
