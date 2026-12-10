@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { maxQuestionCount } from '@/app/precise-diagnosis/adaptive';
+import { freeDiagnosisQuestions } from '@/data/free-diagnosis-questions';
 
 const FREE_DIAGNOSIS_POINTS = [
   '無料で10問、診断できるよ',
@@ -46,10 +48,16 @@ export default function Home() {
         </Link>
       </section>
 
-      {/* 精密診断の案内（まだないので、控えめに出す） */}
-      <p className="rounded-card bg-primary-soft px-4 py-3 text-foreground-sub">
-        もっとくわしく診断できる精密診断は、いま準備中なの。もう少し待っててね。
-      </p>
+      {/* 精密診断の案内（無料診断より控えめに出す） */}
+      <section className="rounded-card bg-primary-soft px-4 py-4">
+        <p className="text-foreground-sub">
+          もっとくわしく知りたい人には、精密診断もあるよ。正解・不正解に合わせて、問題のむずかしさを変えていくね。いまは試作版だから、問題は最大
+          {maxQuestionCount(freeDiagnosisQuestions)}問なの。
+        </p>
+        <Link href="/precise-diagnosis" className="btn-secondary mt-3 w-full">
+          精密診断をやってみる
+        </Link>
+      </section>
     </main>
   );
 }

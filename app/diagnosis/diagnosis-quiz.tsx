@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   DiagnosisResult,
@@ -13,6 +14,7 @@ import {
   freeDiagnosisQuestions,
   type ChoiceId,
 } from '@/data/free-diagnosis-questions';
+import { maxQuestionCount } from '@/app/precise-diagnosis/adaptive';
 import {
   trackDiagnosisCompleted,
   trackQuestionAnswered,
@@ -122,25 +124,20 @@ function PreciseDiagnosisGuide() {
     <section className="card border-2 border-primary-lighter">
       <h2>もっとくわしく知りたい？</h2>
       <p className="mt-2">
-        30〜50問で、単元ごとの理解度マップと4週間の学習プランが分かるよ。
+        30〜50問で、単元ごとの理解度マップと4週間の学習プランが分かるよ。あなたの答えに合わせて、問題のむずかしさを変えていくね。
       </p>
-      {/* 精密診断はまだないので、押せない状態にしておく */}
-      <button
-        type="button"
+      <p className="mt-2 text-foreground-sub">
+        いまは試作版だから、問題は最大{maxQuestionCount(freeDiagnosisQuestions)}
+        問で、理解度マップと学習プランはまだ準備中なの。先にお試しでやってみてね！
+      </p>
+      <Link
+        href="/precise-diagnosis"
         className="btn-primary mt-4 w-full flex-wrap"
-        disabled
-        aria-describedby="precise-diagnosis-status"
       >
         {/* 幅が足りないときは「（精密診断）」の前で折り返す */}
         <span className="whitespace-nowrap">もっとくわしく診断する</span>
         <span className="whitespace-nowrap">（精密診断）</span>
-      </button>
-      <p
-        id="precise-diagnosis-status"
-        className="mt-2 text-center font-bold text-foreground-sub"
-      >
-        準備中だよ。もう少し待っててね
-      </p>
+      </Link>
     </section>
   );
 }
