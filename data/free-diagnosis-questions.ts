@@ -25,6 +25,12 @@ export type EnglishUnit =
 /** 学年 */
 export type Grade = 1 | 2;
 
+/**
+ * むずかしさ（1：やさしい、2：ふつう、3：むずかしい）
+ * 精密診断で、正解・不正解に合わせて次の問題を選ぶときに使う。
+ */
+export type Difficulty = 1 | 2 | 3;
+
 /** 選択肢の記号 */
 export type ChoiceId = 'a' | 'b' | 'c' | 'd';
 
@@ -53,6 +59,8 @@ interface QuestionBase {
   id: string;
   /** 主に習う学年 */
   grade: Grade;
+  /** むずかしさ */
+  difficulty: Difficulty;
   /** 問題文 */
   question: string;
   /** 選択肢（必ず4つ） */
@@ -75,6 +83,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'math',
     unit: '正負の数',
     grade: 1,
+    difficulty: 1,
     question: '次の計算をしましょう。\n(−3) − (−8) + (−2)',
     choices: [
       {
@@ -115,6 +124,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'math',
     unit: '文字式',
     grade: 1,
+    difficulty: 2,
     question: '次の計算をしましょう。\n−2(3x − 4)',
     choices: [
       {
@@ -155,6 +165,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'math',
     unit: '一次方程式',
     grade: 1,
+    difficulty: 2,
     question: '次の方程式を解きましょう。\n3x − 5 = x + 7',
     choices: [
       {
@@ -195,6 +206,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'math',
     unit: '連立方程式',
     grade: 2,
+    difficulty: 3,
     question: '次の連立方程式を解きましょう。\nx + y = 5\n2x − y = 4',
     choices: [
       {
@@ -235,6 +247,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'math',
     unit: '一次関数',
     grade: 2,
+    difficulty: 3,
     question:
       '一次関数 y = −2x + 3 で、x の値が 1 から 4 まで増えるとき、y の増加量を求めましょう。',
     choices: [
@@ -278,6 +291,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'english',
     unit: 'be動詞',
     grade: 1,
+    difficulty: 1,
     question:
       '（　）に入る正しいものを選びましょう。\n「私の兄と私は同じクラスです。」\nMy brother and I (　) in the same class.',
     choices: [
@@ -319,6 +333,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'english',
     unit: '一般動詞',
     grade: 1,
+    difficulty: 1,
     question:
       '（　）に入る正しいものを選びましょう。\n「私は納豆が好きではありません。」\nI (　) like natto.',
     choices: [
@@ -360,6 +375,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'english',
     unit: '三単現',
     grade: 1,
+    difficulty: 2,
     question:
       '（　）に入る正しいものを選びましょう。\n「私の姉は夕食後にテレビを見ます。」\nMy sister (　) TV after dinner.',
     choices: [
@@ -401,6 +417,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'english',
     unit: '過去形',
     grade: 1,
+    difficulty: 2,
     question:
       '（　）に入る正しいものを選びましょう。\n「私は昨日、図書館に行きました。」\nI (　) to the library yesterday.',
     choices: [
@@ -442,6 +459,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
     subject: 'english',
     unit: '進行形',
     grade: 1,
+    difficulty: 3,
     question:
       '（　）に入る正しいものを選びましょう。\n「見て！子どもたちが今、公園で走っています。」\nLook! The children (　) in the park now.',
     choices: [
