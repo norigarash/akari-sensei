@@ -9,6 +9,10 @@ import {
   type DiagnosisQuestion,
   type Subject,
 } from '@/data/free-diagnosis-questions';
+import {
+  trackDiagnosisCompleted,
+  trackQuestionAnswered,
+} from './progress-tracking';
 
 /** 選択肢の記号の表示（テストでよく使う ア・イ・ウ・エ） */
 const CHOICE_LABELS: Record<ChoiceId, string> = {
@@ -60,17 +64,21 @@ export default function DiagnosisQuiz() {
 
   function choose(choiceId: ChoiceId) {
     // 診断なので、一度答えた問題は答えを変えられないようにする
+    if (answered) return;
     setAnswers((prev) =>
       prev[question.id] !== undefined
         ? prev
         : { ...prev, [question.id]: choiceId },
     );
+    // 何問目まで答えたかを記録する（1問につき1回だけ）
+    trackQuestionAnswered(index + 1);
   }
 
   function goNext() {
     if (!answered) return;
     if (isLast) {
       setFinished(true);
+      trackDiagnosisCompleted();
     } else {
       setIndex((i) => i + 1);
     }
