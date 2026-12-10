@@ -22,6 +22,7 @@ import {
   pickNextQuestion,
   shouldFinish,
 } from './adaptive';
+import LearningJourney from './learning-journey';
 import { computeUnderstanding } from './understanding';
 import UnderstandingMap from './understanding-map';
 
@@ -51,6 +52,7 @@ export default function PreciseQuiz() {
 
   if (finished || asked.length === 0) {
     const { next } = levelTrail(asked, answers);
+    const units = computeUnderstanding(asked, answers, POOL);
     return (
       <DiagnosisResult
         questions={asked}
@@ -77,7 +79,9 @@ export default function PreciseQuiz() {
         }
       >
         {/* 結果のあとに、単元ごとの理解度マップを出す（並びは教科書の順） */}
-        <UnderstandingMap units={computeUnderstanding(asked, answers, POOL)} />
+        <UnderstandingMap units={units} />
+        {/* そのあとに、4週間の学習プラン・目標・ゲート */}
+        <LearningJourney units={units} pool={POOL} />
       </DiagnosisResult>
     );
   }
