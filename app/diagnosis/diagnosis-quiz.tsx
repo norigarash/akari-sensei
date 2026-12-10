@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import JaText from '@/app/_components/ja-text';
 import {
   freeDiagnosisQuestions,
   type Choice,
   type ChoiceId,
   type DiagnosisQuestion,
+  type Subject,
 } from '@/data/free-diagnosis-questions';
 
 /** 選択肢の記号の表示（テストでよく使う ア・イ・ウ・エ） */
@@ -16,10 +18,13 @@ const CHOICE_LABELS: Record<ChoiceId, string> = {
   d: 'エ',
 };
 
-const SUBJECT_LABELS: Record<DiagnosisQuestion['subject'], string> = {
+const SUBJECT_LABELS: Record<Subject, string> = {
   math: '数学',
   english: '英語',
 };
+
+/** 結果画面で教科を並べる順番 */
+const SUBJECT_ORDER: readonly Subject[] = ['math', 'english'];
 
 /** 問題IDごとに、選んだ選択肢を記録する */
 type Answers = Partial<Record<string, ChoiceId>>;
@@ -43,17 +48,8 @@ export default function DiagnosisQuiz() {
   const [answers, setAnswers] = useState<Answers>({});
   const [finished, setFinished] = useState(false);
 
-  const score = countCorrect(questions, answers);
-
   if (finished) {
-    return (
-      <section className="card text-center" aria-live="polite">
-        <h2>診断が終わりました</h2>
-        <p className="mt-3">
-          {total}問中 <span className="font-bold">{score}問</span> 正解でした。
-        </p>
-      </section>
-    );
+    return <DiagnosisResult questions={questions} answers={answers} />;
   }
 
   const question = questions[index];
@@ -96,7 +92,7 @@ export default function DiagnosisQuiz() {
           {SUBJECT_LABELS[question.subject]}・{question.unit}
         </p>
         <p className="mt-2 whitespace-pre-line text-body font-bold">
-          {question.question}
+          <JaText text={question.question} />
         </p>
 
         <ul className="mt-5 flex flex-col gap-3">
@@ -201,7 +197,9 @@ function ChoiceButton({
       className={`flex min-h-12 w-full items-center gap-3 rounded-button border-2 px-4 py-3 text-left text-body transition-colors ${stateClass}`}
     >
       <span className="font-bold">{CHOICE_LABELS[choice.id]}</span>
-      <span className="flex-1">{choice.text}</span>
+      <span className="flex-1">
+        <JaText text={choice.text} />
+      </span>
       {mark && (
         <span className="shrink-0 text-small font-bold text-foreground">
           {mark}
@@ -235,7 +233,9 @@ function Feedback({
       {!isCorrect && selected?.misconception && (
         <div className="mt-3">
           <p className="font-bold">どこでつまずいた？</p>
-          <p className="mt-1">{selected.misconception.explanation}</p>
+          <p className="mt-1">
+            <JaText text={selected.misconception.explanation} />
+          </p>
         </div>
       )}
 
@@ -244,12 +244,221 @@ function Feedback({
           解説
           {!isCorrect && correct && (
             <>
-              （正しい答え：{CHOICE_LABELS[correct.id]} {correct.text}）
+              （正しい答え：{CHOICE_LABELS[correct.id]}{' '}
+              <JaText text={correct.text} />）
             </>
           )}
         </p>
-        <p className="mt-1">{question.explanation}</p>
+        <p className="mt-1">
+          <JaText text={question.explanation} />
+        </p>
       </div>
     </section>
+  );
+}
+
+// ===== 結果画面 =====
+
+function DiagnosisResult({
+  questions,
+  answers,
+}: {
+  questions: readonly DiagnosisQuestion[];
+  answers: Answers;
+}) {
+  const total = questions.length;
+  const score = countCorrect(questions, answers);
+
+  const subjects = SUBJECT_ORDER.map((subject) => {
+    const inSubject = questions.filter((q) => q.subject === subject);
+    return {
+      subject,
+      total: inSubject.length,
+      correct: countCorrect(inSubject, answers),
+    };
+  }).filter((s) => s.total > 0);
+
+  // 間違えた問題（問題番号も一緒に持っておく）
+  const wrong = questions
+    .map((question, i) => ({ question, number: i + 1 }))
+    .filter(({ question }) => answers[question.id] !== question.answer);
+
+  // 弱点：間違えた問題の単元（同じ単元は1回だけ）
+  const weakUnits: { subject: Subject; unit: string }[] = [];
+  for (const { question } of wrong) {
+    const exists = weakUnits.some(
+      (w) => w.subject === question.subject && w.unit === question.unit,
+    );
+    if (!exists) {
+      weakUnits.push({ subject: question.subject, unit: question.unit });
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-5" aria-live="polite">
+      {/* 正解数 */}
+      <section className="card text-center">
+        <h2>診断が終わりました</h2>
+        <p className="mt-3">
+          <span className="text-title font-bold">{score}</span>
+          <span className="font-bold"> / {total}問 正解</span>
+        </p>
+        <dl className="mt-4 grid grid-cols-2 gap-3">
+          {subjects.map((s) => (
+            <div key={s.subject} className="rounded-button bg-primary-soft p-3">
+              <dt className="font-bold text-foreground-sub">
+                {SUBJECT_LABELS[s.subject]}
+              </dt>
+              <dd className="mt-1">
+                {s.total}問中{' '}
+                <span className="text-heading font-bold">{s.correct}</span>問
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* 弱点 */}
+      <section className="card">
+        <h2>弱点</h2>
+        {weakUnits.length === 0 ? (
+          <p className="mt-3 rounded-button bg-success-soft p-4 font-bold">
+            弱点は見つかりませんでした
+          </p>
+        ) : (
+          <>
+            <p className="mt-2 text-foreground-sub">
+              間違えた問題の単元です。ここから復習していきましょう。
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {weakUnits.map((w) => (
+                <li
+                  key={`${w.subject}-${w.unit}`}
+                  className="rounded-full border-2 border-error bg-error-soft px-4 py-1 font-bold"
+                >
+                  <JaText text={w.unit} />
+                  <span className="font-normal text-foreground-sub">
+                    （{SUBJECT_LABELS[w.subject]}）
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      {/* 間違えた問題のふり返り */}
+      {wrong.length > 0 && (
+        <section className="card">
+          <h2>間違えた問題をふり返る</h2>
+          <p className="mt-2 text-foreground-sub">
+            問題をタップすると、正しい答えと解説が見られます。
+          </p>
+          <ul className="mt-3 flex flex-col gap-3">
+            {wrong.map(({ question, number }) => (
+              <li key={question.id}>
+                <ReviewItem
+                  question={question}
+                  number={number}
+                  selectedId={answers[question.id]}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* 精密診断への案内 */}
+      <section className="card border-2 border-primary-lighter">
+        <h2>もっとくわしく知るには</h2>
+        <p className="mt-2">
+          30〜50問で、単元ごとの理解度マップと4週間の学習プランが分かります。
+        </p>
+        {/* 精密診断はまだないので、押せない状態にしておく */}
+        <button
+          type="button"
+          className="btn-primary mt-4 w-full flex-wrap"
+          disabled
+          aria-describedby="precise-diagnosis-status"
+        >
+          {/* 幅が足りないときは「（精密診断）」の前で折り返す */}
+          <span className="whitespace-nowrap">もっとくわしく診断する</span>
+          <span className="whitespace-nowrap">（精密診断）</span>
+        </button>
+        <p
+          id="precise-diagnosis-status"
+          className="mt-2 text-center font-bold text-foreground-sub"
+        >
+          準備中
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function ReviewItem({
+  question,
+  number,
+  selectedId,
+}: {
+  question: DiagnosisQuestion;
+  number: number;
+  selectedId: ChoiceId | undefined;
+}) {
+  const selected = question.choices.find((c) => c.id === selectedId);
+  const correct = question.choices.find((c) => c.id === question.answer);
+
+  return (
+    <details className="group rounded-button border-2 border-border bg-surface">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
+        <span className="flex-1">
+          第{number}問　{SUBJECT_LABELS[question.subject]}・
+          <JaText text={question.unit} />
+        </span>
+        <span
+          aria-hidden="true"
+          className="text-foreground-muted transition-transform group-open:rotate-90"
+        >
+          ▶
+        </span>
+      </summary>
+
+      <div className="flex flex-col gap-4 border-t-2 border-border px-4 py-4">
+        <div>
+          <p className="font-bold text-foreground-sub">問題</p>
+          <p className="mt-1 whitespace-pre-line">
+            <JaText text={question.question} />
+          </p>
+        </div>
+
+        {selected && (
+          <div className="rounded-button bg-error-soft p-3">
+            <p className="font-bold">
+              × あなたの答え：{CHOICE_LABELS[selected.id]}{' '}
+              <JaText text={selected.text} />
+            </p>
+            {selected.misconception && (
+              <p className="mt-1">
+                <JaText text={selected.misconception.explanation} />
+              </p>
+            )}
+          </div>
+        )}
+
+        {correct && (
+          <p className="rounded-button bg-success-soft p-3 font-bold">
+            ○ 正しい答え：{CHOICE_LABELS[correct.id]}{' '}
+            <JaText text={correct.text} />
+          </p>
+        )}
+
+        <div>
+          <p className="font-bold text-foreground-sub">解説</p>
+          <p className="mt-1">
+            <JaText text={question.explanation} />
+          </p>
+        </div>
+      </div>
+    </details>
   );
 }
