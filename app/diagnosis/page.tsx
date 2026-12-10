@@ -12,7 +12,7 @@ export default function DiagnosisPage() {
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
       <h1>無料診断</h1>
       <p className="mt-1 text-foreground-sub">
-        英語と数学、全10問です。わからないときは、いちばん近いと思うものを選んでね。
+        英語と数学、ぜんぶで10問だよ。わからないときは、いちばん近いと思うものを選んでね。間違えても大丈夫、あかり先生がちゃんと教えるから！
       </p>
       <div className="mt-6">
         <DiagnosisQuiz />

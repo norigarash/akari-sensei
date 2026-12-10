@@ -27,6 +27,14 @@ const SUBJECT_LABELS: Record<Subject, string> = {
   english: '英語',
 };
 
+/** 正解したときの、あかり先生のほめ言葉（問題ごとに順番に変える） */
+const PRAISES = [
+  'すごい！よくできたね',
+  'やったね！その調子',
+  '正解！さすがだね',
+  'ばっちり！先生もうれしいな',
+];
+
 /** 結果画面で教科を並べる順番 */
 const SUBJECT_ORDER: readonly Subject[] = ['math', 'english'];
 
@@ -119,7 +127,13 @@ export default function DiagnosisQuiz() {
       </section>
 
       <div aria-live="polite">
-        {answered && <Feedback question={question} selectedId={selectedId} />}
+        {answered && (
+          <Feedback
+            question={question}
+            questionNumber={index + 1}
+            selectedId={selectedId}
+          />
+        )}
       </div>
 
       <nav className="flex gap-3" aria-label="問題の移動">
@@ -219,9 +233,11 @@ function ChoiceButton({
 
 function Feedback({
   question,
+  questionNumber,
   selectedId,
 }: {
   question: DiagnosisQuestion;
+  questionNumber: number;
   selectedId: ChoiceId;
 }) {
   const isCorrect = selectedId === question.answer;
@@ -236,11 +252,21 @@ function Feedback({
           : 'border-error bg-error-soft'
       }`}
     >
-      <h2>{isCorrect ? '○ 正解！' : '× ざんねん…'}</h2>
+      <h2>
+        {isCorrect ? (
+          `○ ${PRAISES[(questionNumber - 1) % PRAISES.length]}`
+        ) : (
+          <>
+            {/* 幅が足りないときは「…」のあとで折り返す */}
+            <span className="whitespace-nowrap">× ざんねん…</span>
+            <span className="whitespace-nowrap">でも、ここがポイントだよ</span>
+          </>
+        )}
+      </h2>
 
       {!isCorrect && selected?.misconception && (
         <div className="mt-3">
-          <p className="font-bold">どこでつまずいた？</p>
+          <p className="font-bold">どこでつまずいちゃったかな？</p>
           <p className="mt-1">
             <JaText text={selected.misconception.explanation} />
           </p>
@@ -249,11 +275,11 @@ function Feedback({
 
       <div className="mt-4">
         <p className="font-bold">
-          解説
+          あかり先生の解説
           {!isCorrect && correct && (
             <>
-              （正しい答え：{CHOICE_LABELS[correct.id]}{' '}
-              <JaText text={correct.text} />）
+              （正解は {CHOICE_LABELS[correct.id]}{' '}
+              <JaText text={correct.text} /> だよ）
             </>
           )}
         </p>
@@ -306,7 +332,11 @@ function DiagnosisResult({
     <div className="flex flex-col gap-5" aria-live="polite">
       {/* 正解数 */}
       <section className="card text-center">
-        <h2>診断が終わりました</h2>
+        <h2>
+          {/* 幅が足りないときは「！」のあとで折り返す */}
+          <span className="whitespace-nowrap">おつかれさま！</span>
+          <span className="whitespace-nowrap">診断が終わったよ</span>
+        </h2>
         <p className="mt-3">
           <span className="text-title font-bold">{score}</span>
           <span className="font-bold"> / {total}問 正解</span>
@@ -328,15 +358,15 @@ function DiagnosisResult({
 
       {/* 弱点 */}
       <section className="card">
-        <h2>弱点</h2>
+        <h2>あなたの弱点</h2>
         {weakUnits.length === 0 ? (
           <p className="mt-3 rounded-button bg-success-soft p-4 font-bold">
-            弱点は見つかりませんでした
+            弱点は見つかりませんでした。全問正解なんて、すごすぎるよ…！
           </p>
         ) : (
           <>
             <p className="mt-2 text-foreground-sub">
-              間違えた問題の単元です。ここから復習していきましょう。
+              間違えた問題の単元だよ。ここから復習していこうね。一緒にがんばろう！
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {weakUnits.map((w) => (
@@ -358,9 +388,12 @@ function DiagnosisResult({
       {/* 間違えた問題のふり返り */}
       {wrong.length > 0 && (
         <section className="card">
-          <h2>間違えた問題をふり返る</h2>
+          <h2>
+            <span className="whitespace-nowrap">間違えた問題を</span>
+            <span className="whitespace-nowrap">もう一度見てみよう</span>
+          </h2>
           <p className="mt-2 text-foreground-sub">
-            問題をタップすると、正しい答えと解説が見られます。
+            問題をタップすると、正しい答えと解説が見られるよ。
           </p>
           <ul className="mt-3 flex flex-col gap-3">
             {wrong.map(({ question, number }) => (
@@ -378,9 +411,9 @@ function DiagnosisResult({
 
       {/* 精密診断への案内 */}
       <section className="card border-2 border-primary-lighter">
-        <h2>もっとくわしく知るには</h2>
+        <h2>もっとくわしく知りたい？</h2>
         <p className="mt-2">
-          30〜50問で、単元ごとの理解度マップと4週間の学習プランが分かります。
+          30〜50問で、単元ごとの理解度マップと4週間の学習プランが分かるよ。
         </p>
         {/* 精密診断はまだないので、押せない状態にしておく */}
         <button
@@ -397,7 +430,7 @@ function DiagnosisResult({
           id="precise-diagnosis-status"
           className="mt-2 text-center font-bold text-foreground-sub"
         >
-          準備中
+          準備中だよ。もう少し待っててね
         </p>
       </section>
     </div>
@@ -461,7 +494,7 @@ function ReviewItem({
         )}
 
         <div>
-          <p className="font-bold text-foreground-sub">解説</p>
+          <p className="font-bold text-foreground-sub">あかり先生の解説</p>
           <p className="mt-1">
             <JaText text={question.explanation} />
           </p>

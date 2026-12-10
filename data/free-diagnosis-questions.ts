@@ -83,7 +83,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'sign-add-negative',
           explanation:
-            '「+ (−2)」を「+ 2」として計算したようです。負の数をたすのは、その数だけひくのと同じなので「− 2」になります。',
+            '「+ (−2)」を「+ 2」にしちゃったみたい。惜しい！負の数をたすのは、その数だけひくのと同じだから「− 2」になるんだよ。',
         },
       },
       {
@@ -92,7 +92,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'sign-subtract-negative',
           explanation:
-            '「− (−8)」を「− 8」のまま計算したようです。負の数をひくのは、反対に「+ 8」をたすのと同じです。',
+            '「− (−8)」を「− 8」のまま計算しちゃったかな。ここ、よくひっかかるところなの。負の数をひくのは、反対に「+ 8」をたすのと同じだよ。',
         },
       },
       { id: 'c', text: '3' },
@@ -102,13 +102,13 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'sign-ignore',
           explanation:
-            '符号（+ と −）を見ないで、3 + 8 + 2 と数字だけをたしたようです。まず符号に気をつけて、式を直してから計算しましょう。',
+            '符号（+ と −）を見ないで、3 + 8 + 2 って数字だけをたしちゃったみたい。まずは符号をよーく見て、式を直してから計算しようね。',
         },
       },
     ],
     answer: 'c',
     explanation:
-      'ひき算は「反対の符号の数をたす」と考えます。だから「− (−8)」は「+ 8」になります。また「+ (−2)」は「− 2」です。式は −3 + 8 − 2 になり、−3 + 8 = 5、5 − 2 = 3。答えは 3 です。',
+      'ひき算は「反対の符号の数をたす」って考えるのがコツだよ。だから「− (−8)」は「+ 8」に変身！それから「+ (−2)」は「− 2」だね。式は −3 + 8 − 2 になって、−3 + 8 = 5、5 − 2 = 3。答えは 3 だよ。',
   },
   {
     id: 'math-02',
@@ -123,7 +123,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'distribute-sign',
           explanation:
-            '−2 × (−4) の符号をまちがえたようです。マイナス × マイナスはプラスなので、+8 になります。',
+            '−2 × (−4) の符号でつまずいちゃったみたい。マイナス × マイナスはプラスだから、+8 になるよ。ここを押さえれば完璧！',
         },
       },
       { id: 'b', text: '−6x + 8' },
@@ -133,7 +133,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'distribute-partial',
           explanation:
-            'かっこの中の最初の 3x にだけ −2 をかけて、後ろの −4 にかけ忘れたようです。かっこの外の数は、中のすべての項にかけます。',
+            'かっこの中の最初の 3x にだけ −2 をかけて、後ろの −4 を置いてけぼりにしちゃったかな。かっこの外の数は、中のすべての項にかけてあげてね。',
         },
       },
       {
@@ -142,13 +142,13 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'distribute-drop-negative',
           explanation:
-            '−2 のマイナスを忘れて、2(3x − 4) として計算したようです。かける数の符号も、いっしょにかけましょう。',
+            '−2 のマイナスを忘れて、2(3x − 4) として計算しちゃったみたい。かける数の符号も、いっしょに連れていこうね。',
         },
       },
     ],
     answer: 'b',
     explanation:
-      'かっこの外の −2 を、中の 3x と −4 の両方にかけます（分配法則）。−2 × 3x = −6x、−2 × (−4) = +8。答えは −6x + 8 です。',
+      'かっこの外の −2 は、中の 3x と −4 の両方にかけるよ（分配法則）。−2 × 3x = −6x、−2 × (−4) = +8。答えは −6x + 8 だね。かっこの中のみんなに、ちゃんと配ってあげるイメージだよ。',
   },
   {
     id: 'math-03',
@@ -163,7 +163,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'transpose-sign',
           explanation:
-            '−5 を右に移すときに、符号を変えずに 7 − 5 としたようです。移項すると符号が変わるので、7 + 5 になります。',
+            '−5 を右に移すときに、符号を変えずに 7 − 5 にしちゃったみたい。移項すると符号が変わるから、7 + 5 になるよ。あと一歩だったね！',
         },
       },
       {
@@ -172,7 +172,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'transpose-sign',
           explanation:
-            'x も −5 も、符号を変えずに移したようです（3x + x = 7 − 5）。移項すると、+ は −、− は + に変わります。',
+            'x も −5 も、符号を変えずに移しちゃったかな（3x + x = 7 − 5）。移項すると、+ は −、− は + に変わるのがお約束だよ。',
         },
       },
       {
@@ -181,14 +181,14 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'solve-subtract-coefficient',
           explanation:
-            '2x = 12 のあと、12 − 2 = 10 としたようです。2x は「2 × x」なので、両辺を 2 でわって x = 6 になります。',
+            '2x = 12 のあと、12 − 2 = 10 にしちゃったみたい。2x は「2 × x」だから、両辺を 2 でわって x = 6 になるよ。',
         },
       },
       { id: 'd', text: 'x = 6' },
     ],
     answer: 'd',
     explanation:
-      'x の項を左に、数を右に集めます（移項）。移項すると符号が変わるので、3x − x = 7 + 5 → 2x = 12 → x = 6。確かめると、左は 3 × 6 − 5 = 13、右は 6 + 7 = 13 で同じになります。',
+      'x の項は左に、数は右に集めよう（移項）。移項すると符号が変わるから、3x − x = 7 + 5 → 2x = 12 → x = 6。確かめてみると、左は 3 × 6 − 5 = 13、右は 6 + 7 = 13 でぴったり同じ。確かめ算までできたら、もう安心だね。',
   },
   {
     id: 'math-04',
@@ -203,7 +203,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'solve-forget-divide',
           explanation:
-            '3x = 9 のあと、x = 9 としたようです。3x は「3 × x」なので、3 でわって x = 3 になります。',
+            '3x = 9 のあと、x = 9 にしちゃったみたい。3x は「3 × x」だから、3 でわって x = 3 だよ。最後のひと手間、忘れないでね。',
         },
       },
       {
@@ -212,7 +212,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'swap-xy',
           explanation:
-            'x と y を逆にしたようです。答えが出たら、2つの式の両方に入れて確かめましょう。2 × 2 − 3 = 1 なので、2つ目の式に合いません。',
+            'x と y が入れかわっちゃったかな。答えが出たら、2つの式の両方に入れて確かめるクセをつけようね。2 × 2 − 3 = 1 だから、2つ目の式に合わないの。',
         },
       },
       { id: 'c', text: 'x = 3, y = 2' },
@@ -222,13 +222,13 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'substitute-sign',
           explanation:
-            '2つ目の式に x = 3 を入れて −y = −2 となったあと、y = −2 としたようです。両辺に −1 をかけると y = 2 です。',
+            '2つ目の式に x = 3 を入れて −y = −2 までは合ってたよ！そのあと y = −2 にしちゃったみたい。両辺に −1 をかけると y = 2 だね。',
         },
       },
     ],
     answer: 'c',
     explanation:
-      '2つの式をたすと、+y と −y が消えて 3x = 9、x = 3 になります（加減法）。x = 3 を1つ目の式に入れると 3 + y = 5、y = 2。2つ目の式でも 2 × 3 − 2 = 4 となり、合っています。',
+      '2つの式をたすと、+y と −y が消えて 3x = 9、x = 3 になるよ（加減法）。x = 3 を1つ目の式に入れると 3 + y = 5 で、y = 2。2つ目の式でも 2 × 3 − 2 = 4 になって、ちゃんと合ってるね。',
   },
   {
     id: 'math-05',
@@ -245,7 +245,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'rate-vs-increase',
           explanation:
-            '変化の割合（−2）を、そのまま y の増加量と考えたようです。変化の割合は「x が 1 増えたときの y の増え方」です。今回は x が 3 増えています。',
+            '変化の割合（−2）を、そのまま y の増加量だと思っちゃったかな。変化の割合は「x が 1 増えたときの y の増え方」なの。今回は x が 3 増えているよ。',
         },
       },
       {
@@ -254,7 +254,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'increase-sign',
           explanation:
-            '符号をまちがえたようです。y は 1 から −5 に減っているので、増加量はマイナスになります。',
+            '符号をまちがえちゃったみたい。y は 1 から −5 に減っているから、増加量はマイナスになるよ。',
         },
       },
       {
@@ -263,13 +263,13 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'value-vs-increase',
           explanation:
-            'x = 4 のときの y の値（−5）を答えたようです。増加量は「あとの値 − はじめの値」なので、−5 − 1 = −6 です。',
+            'x = 4 のときの y の値（−5）を答えちゃったかな。増加量は「あとの値 − はじめの値」だから、−5 − 1 = −6 だよ。',
         },
       },
     ],
     answer: 'a',
     explanation:
-      'x の増加量は 4 − 1 = 3 です。一次関数では「y の増加量 = 変化の割合 × x の増加量」なので、−2 × 3 = −6。確かめると、x = 1 のとき y = 1、x = 4 のとき y = −5 で、−5 − 1 = −6 です。',
+      'x の増加量は 4 − 1 = 3 だね。一次関数では「y の増加量 = 変化の割合 × x の増加量」だから、−2 × 3 = −6。確かめると、x = 1 のとき y = 1、x = 4 のとき y = −5 で、−5 − 1 = −6。ばっちり合ってるよ。',
   },
 
   // ===== 英語 =====
@@ -287,7 +287,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'be-nearest-subject',
           explanation:
-            'すぐ前の I につられて am を選んだようです。主語は「My brother and I」の全体です。',
+            'すぐ前の I につられて am を選んじゃったかな。気持ちはわかる！でも、主語は「My brother and I」の全体だよ。',
         },
       },
       {
@@ -296,7 +296,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'be-singular-plural',
           explanation:
-            'My brother（1人）だけを主語と考えたようです。「兄と私」で2人なので、複数になります。',
+            'My brother（1人）だけを主語だと思っちゃったみたい。「兄と私」で2人だから、複数になるよ。',
         },
       },
       {
@@ -305,14 +305,14 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'be-base-form',
           explanation:
-            'be のままでは使えません。be動詞は、主語に合わせて am / is / are に形を変えます。',
+            'be のままでは使えないの。be動詞は、主語に合わせて am / is / are に変身するよ。',
         },
       },
       { id: 'd', text: 'are' },
     ],
     answer: 'd',
     explanation:
-      '主語は「My brother and I（兄と私）」で、2人なので複数です。主語が複数のとき、be動詞は are を使います。',
+      '主語は「My brother and I（兄と私）」で、2人だから複数だね。主語が複数のとき、be動詞は are を使うよ。',
   },
   {
     id: 'english-02',
@@ -329,7 +329,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'be-with-general-verb',
           explanation:
-            'be動詞（am）と一般動詞（like）をいっしょに使ったようです。like のような一般動詞の否定文では、be動詞は使いません。',
+            'be動詞（am）と一般動詞（like）をいっしょに使っちゃったみたい。like みたいな一般動詞の否定文では、be動詞はお休みだよ。',
         },
       },
       {
@@ -338,7 +338,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'does-with-wrong-subject',
           explanation:
-            "doesn't は、主語が he / she / Ken など（三人称単数）のときに使います。主語が I のときは don't です。",
+            "doesn't は、主語が he / she / Ken など（三人称単数）のときに使うの。主語が I のときは don't だよ。",
         },
       },
       {
@@ -347,13 +347,13 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'negative-without-do',
           explanation:
-            "一般動詞の否定文は、not だけではつくれません。動詞の前に do not（don't）を置きます。",
+            "一般動詞の否定文は、not だけじゃつくれないんだ。動詞の前に do not（don't）を置こうね。",
         },
       },
     ],
     answer: 'a',
     explanation:
-      "like は「好きだ」という一般動詞です。一般動詞の否定文は、動詞の前に do not（短くすると don't）を置きます。主語が I なので don't を使います。",
+      "like は「好きだ」っていう一般動詞だよ。一般動詞の否定文は、動詞の前に do not（短くすると don't）を置くの。主語が I だから don't を使うよ。",
   },
   {
     id: 'english-03',
@@ -369,7 +369,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'third-person-s-missing',
           explanation:
-            '三単現の s を忘れたようです。主語の My sister は三人称単数なので、動詞に s か es をつけます。',
+            '三単現の s を忘れちゃったみたい。ここ、みんなよく忘れるの。主語の My sister は三人称単数だから、動詞に s か es をつけてね。',
         },
       },
       { id: 'b', text: 'watches' },
@@ -379,7 +379,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'third-person-es-spelling',
           explanation:
-            's をつけることはできています。ただ、ch / sh / s / x / o で終わる動詞は、s ではなく es をつけます。',
+            's をつけようとしたのはえらい！ただ、ch / sh / s / x / o で終わる動詞は、s じゃなくて es をつけるんだ。',
         },
       },
       {
@@ -388,13 +388,13 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'be-with-general-verb',
           explanation:
-            'be動詞（is）と一般動詞（watch）をならべたようです。「見ます」は一般動詞だけで表します。',
+            'be動詞（is）と一般動詞（watch）をならべちゃったみたい。「見ます」は一般動詞だけで言えるよ。',
         },
       },
     ],
     answer: 'b',
     explanation:
-      '主語の My sister（姉）は、I と you 以外の1人なので「三人称単数」です。現在の文で主語が三人称単数のとき、動詞に s か es をつけます。watch は ch で終わるので es をつけて watches です。',
+      '主語の My sister（姉）は、I と you 以外の1人だから「三人称単数」だね。現在の文で主語が三人称単数のとき、動詞に s か es をつけるよ。watch は ch で終わるから es をつけて watches になるよ。',
   },
   {
     id: 'english-04',
@@ -410,7 +410,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'irregular-past-regularized',
           explanation:
-            '過去形にしようとしたのはよいですね。ただ、ed をつけるのは規則動詞だけです。go は不規則動詞で、過去形は went です。',
+            '過去形にしようとしたのは、すごくいいね！ただ、ed をつけるのは規則動詞だけなの。go は不規則動詞で、過去形は went だよ。',
         },
       },
       {
@@ -419,7 +419,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'past-tense-missing',
           explanation:
-            'yesterday（昨日）があるので、過去のことを言う文です。動詞を過去形にしましょう。',
+            'yesterday（昨日）があるから、過去のことを言う文なんだ。動詞を過去形にしようね。',
         },
       },
       { id: 'c', text: 'went' },
@@ -429,13 +429,13 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'be-with-general-verb',
           explanation:
-            'be動詞（was）と一般動詞（go）をならべたようです。過去の文でも、一般動詞は過去形1語で表します。',
+            'be動詞（was）と一般動詞（go）をならべちゃったみたい。過去の文でも、一般動詞は過去形1語で言えるよ。',
         },
       },
     ],
     answer: 'c',
     explanation:
-      'yesterday（昨日）があるので、過去の文です。go（行く）は不規則動詞なので、ed をつけずに形が変わり、過去形は went になります。',
+      'yesterday（昨日）があるから、過去の文だね。go（行く）は不規則動詞だから、ed をつけずに形が変わって、過去形は went になるよ。',
   },
   {
     id: 'english-05',
@@ -451,7 +451,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'progressive-ing-missing',
           explanation:
-            'be動詞（are）は合っています。ただ、進行形では動詞を ing の形にします。',
+            'be動詞（are）はばっちり合ってるよ！あとは、進行形では動詞を ing の形にしようね。',
         },
       },
       {
@@ -460,7 +460,7 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'ing-doubling-spelling',
           explanation:
-            '進行形の形はできています。ただ、run は最後の n を重ねて running と書きます（swim → swimming、sit → sitting も同じ）。',
+            '進行形の形はできてる、えらい！ただ、run は最後の n を重ねて running って書くの（swim → swimming、sit → sitting も同じ）。',
         },
       },
       {
@@ -469,13 +469,13 @@ export const freeDiagnosisQuestions: readonly DiagnosisQuestion[] = [
         misconception: {
           code: 'be-singular-plural',
           explanation:
-            'children は child（子ども）の複数形で、「子どもたち」です。主語が複数なので、be動詞は are を使います。',
+            'children は child（子ども）の複数形で、「子どもたち」なんだ。主語が複数だから、be動詞は are を使うよ。',
         },
       },
       { id: 'd', text: 'are running' },
     ],
     answer: 'd',
     explanation:
-      '「今〜しています」は現在進行形で、「be動詞 + 動詞の ing 形」で表します。children（子どもたち）は複数なので be動詞は are です。run は n を重ねて running になります。',
+      '「今〜しています」は現在進行形で、「be動詞 + 動詞の ing 形」で表すよ。children（子どもたち）は複数だから be動詞は are。run は n を重ねて running になるよ。',
   },
 ];

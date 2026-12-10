@@ -1,10 +1,9 @@
 import Link from 'next/link';
-import JaText from '@/app/_components/ja-text';
 
 const FREE_DIAGNOSIS_POINTS = [
-  '無料で10問の診断が受けられます',
-  '数学5問・英語5問、約10分',
-  '終わると弱点が分かります',
+  '無料で10問、診断できるよ',
+  '数学5問・英語5問で、だいたい10分',
+  '終わったら、あなたの弱点を教えてあげるね',
 ];
 
 export default function Home() {
@@ -17,13 +16,18 @@ export default function Home() {
           <span className="whitespace-nowrap">（AI家庭教師）</span>
         </h1>
         <p className="mt-3 text-foreground-sub">
-          <JaText text="中学生の高校受験（英語・数学）を応援するAI家庭教師です。" />
+          {/* 言葉の途中で折り返さないよう、区切りのいいところだけで折り返す */}
+          <span className="whitespace-nowrap">はじめまして、</span>
+          <span className="whitespace-nowrap">あかり先生だよ。</span>
+          <span className="whitespace-nowrap">中学生の高校受験、</span>
+          <span className="whitespace-nowrap">英語と数学を</span>
+          <span className="whitespace-nowrap">一緒にがんばろう！</span>
         </p>
       </header>
 
       {/* 無料診断の案内 */}
       <section className="card border-2 border-primary-lighter">
-        <h2>無料診断</h2>
+        <h2>まずは無料診断から</h2>
         <ul className="mt-4 flex flex-col gap-3">
           {FREE_DIAGNOSIS_POINTS.map((point) => (
             <li key={point} className="flex items-start gap-3">
@@ -44,7 +48,7 @@ export default function Home() {
 
       {/* 精密診断の案内（まだないので、控えめに出す） */}
       <p className="rounded-card bg-primary-soft px-4 py-3 text-foreground-sub">
-        もっとくわしく診断する精密診断は、準備中です。
+        もっとくわしく診断できる精密診断は、いま準備中なの。もう少し待っててね。
       </p>
     </main>
   );
