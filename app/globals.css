@@ -1,26 +1,178 @@
 @import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * あかり先生 デザインの共通ルール
+ * ここで決めた色・文字サイズ・ボタンを、すべての画面で使う。
+ * 色やサイズを直接書かず、下の名前（例：bg-primary、text-heading、btn-primary）を使うこと。
+ */
+
+@theme {
+  /* ===== 色 ===== */
+
+  /* メイン（あかり・ランタンのオレンジ） */
+  --color-primary: #f08a24;
+  --color-primary-light: #ffa245;
+  --color-primary-lighter: #ffb84d;
+
+  /* アクセント（ピンク） */
+  --color-accent: #f78da7;
+
+  /* 背景・カード */
+  --color-background: #fffaf3; /* クリーム */
+  --color-surface: #ffffff; /* カード */
+
+  /* 文字 */
+  --color-foreground: #2b211a; /* 本文（濃い茶） */
+  --color-foreground-sub: #4a3423; /* サブの文字 */
+  --color-foreground-muted: #7d5f49; /* 補足・説明の文字 */
+
+  /* 状態（正解・間違い・情報） */
+  --color-success: #4caf6d;
+  --color-error: #e85d5d;
+  --color-info: #5b9bd5;
+
+  /* 薄い背景色（正解・間違いの枠などに使う。上の色を薄くしたもの）
+   * 正解・間違いを文字で伝えるときは、-soft の背景に濃い茶（text-foreground）の文字を使う。
+   * 緑・赤そのものは白い背景の上だと読みにくいので、文字色には使わない（枠線・アイコンには使ってよい）。 */
+  --color-primary-soft: #fff1e0;
+  --color-success-soft: #e8f6ed;
+  --color-error-soft: #fdecec;
+  --color-info-soft: #eaf2fb;
+
+  /* 枠線（カード・戻るボタンなど） */
+  --color-border: #ecdcca;
+
+  /* ===== 文字の大きさ =====
+   * スマホ（390px幅）でも小さくならないよう、本文は16px以上にする。
+   * 使い方：text-title / text-heading / text-body / text-small
+   */
+  --text-title: 2.5rem; /* 40px：画面のタイトル */
+  --text-title--line-height: 1.3;
+  --text-title--font-weight: 700;
+  --text-heading: 1.5rem; /* 24px：見出し */
+  --text-heading--line-height: 1.4;
+  --text-heading--font-weight: 700;
+  --text-body: 1rem; /* 16px：本文（これより小さくしない） */
+  --text-body--line-height: 1.7;
+  --text-small: 0.875rem; /* 14px：注意書き・補足だけに使う */
+  --text-small--line-height: 1.6;
+
+  /* ===== 形 ===== */
+  --radius-button: 0.75rem; /* 12px：ボタンの角丸 */
+  --radius-card: 1rem; /* 16px：カードの角丸 */
+
+  /* ===== フォント ===== */
+  --font-sans:
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', Meiryo,
+    system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    /* スマホで横向きにしたときなどに、文字が勝手に拡大・縮小されないようにする */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: var(--text-title--font-weight);
+  }
+
+  h2 {
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+    font-weight: var(--text-heading--font-weight);
+  }
+
+  /* 入力欄も16px以上にする（16px未満だとiPhoneで入力時に画面が拡大されるため） */
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 1em);
+  }
+
+  /* キーボード操作のときに、どこを選んでいるか見えるようにする */
+  :focus-visible {
+    outline: 3px solid var(--color-info);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ===== ボタン =====
+ * メイン：<button className="btn-primary">
+ * 戻る・キャンセル：<button className="btn-secondary">
+ * 幅いっぱいにしたいときは w-full を足す。
+ */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem; /* 48px：指で押しやすい高さ */
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-button);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+/* メインのボタン：オレンジ背景・濃い茶の文字・角丸
+ * 白文字は使わない（オレンジとのコントラスト比が約2.5で読みにくいため）。
+ * 濃い茶 #2b211a ならコントラスト比は約6.3。 */
+@utility btn-primary {
+  @apply btn;
+  background-color: var(--color-primary);
+  color: var(--color-foreground);
+  border: 2px solid var(--color-primary);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary-light);
+  }
+}
+
+/* 戻る・キャンセルのボタン：白背景・茶文字・枠線あり */
+@utility btn-secondary {
+  @apply btn;
+  background-color: var(--color-surface);
+  color: var(--color-foreground-sub);
+  border: 2px solid var(--color-border);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary-soft);
+    border-color: var(--color-primary-lighter);
+  }
+}
+
+/* カード：白背景・角丸・うすい枠線 */
+@utility card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
 }
