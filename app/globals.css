@@ -176,3 +176,259 @@
   border-radius: var(--radius-card);
   padding: 1.5rem;
 }
+
+/* ===== 無料診断の磨き上げ用スタイル =====
+ * とめこの試作版の見た目（オレンジ・クリーム・角丸）に合わせたもの。
+ * 色は上の変数だけを使う。 */
+.top-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0 1rem;
+}
+.logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-foreground);
+  font-weight: 700;
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+.brand small {
+  font-weight: 400;
+  color: var(--color-foreground-muted);
+}
+
+.hero {
+  text-align: center;
+  padding: 1rem 0 1.5rem;
+}
+.hero-img {
+  width: 60%;
+  max-width: 14rem;
+  height: auto;
+  margin: 0 auto 1rem;
+}
+.hero-title {
+  font-size: 1.75rem;
+  line-height: 1.4;
+  font-weight: 800;
+  color: var(--color-foreground);
+}
+.hero-sub {
+  margin-top: 0.75rem;
+  color: var(--color-foreground-sub);
+}
+.hero-sub strong {
+  color: var(--color-primary);
+}
+
+.speech {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  text-align: left;
+}
+.akari-mini {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--color-primary-lighter);
+  background-color: var(--color-surface);
+}
+.bubble {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-card);
+  border-top-left-radius: 0.25rem;
+  background-color: var(--color-primary-soft);
+  border: 1px solid var(--color-border);
+  color: var(--color-foreground-sub);
+  line-height: 1.7;
+}
+.bubble-who {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.check-list {
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.check-list li {
+  position: relative;
+  padding-left: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.check-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--color-success);
+}
+.note {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-foreground-muted);
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  padding: 0.5rem 0;
+  font-weight: 700;
+  color: var(--color-foreground-sub);
+  cursor: pointer;
+}
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.5rem 0;
+  font-weight: 700;
+  color: var(--color-foreground-sub);
+}
+.progress-bar {
+  height: 0.625rem;
+  border-radius: 999px;
+  background-color: var(--color-primary-soft);
+  overflow: hidden;
+}
+.progress-bar > * {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+}
+
+.chip {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.125rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--color-primary-soft);
+  color: var(--color-foreground-sub);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.chip-math {
+  background-color: var(--color-info-soft);
+}
+.chip-eng {
+  background-color: var(--color-success-soft);
+}
+.q-text {
+  margin: 0.75rem 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-radius: var(--radius-button);
+  border: 2px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.choice:hover:not(:disabled) {
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-primary-lighter);
+}
+.choice-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--color-primary-soft);
+  font-weight: 700;
+}
+.choice-correct {
+  border-color: var(--color-success);
+  background-color: var(--color-success-soft);
+}
+.choice-wrong {
+  border-color: var(--color-error);
+  background-color: var(--color-error-soft);
+}
+.choice-dim {
+  opacity: 0.55;
+}
+
+.score-big {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.75rem 0 0.25rem;
+  font-weight: 700;
+}
+.weak-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.weak-chip {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--color-error-soft);
+  border: 1px solid var(--color-error);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.review {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  background-color: var(--color-surface);
+}
+.review summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.review-body {
+  margin-top: 0.5rem;
+  line-height: 1.7;
+}
+.ans-correct {
+  color: var(--color-success);
+  font-weight: 700;
+}
+.ans-yours {
+  color: var(--color-error);
+  font-weight: 700;
+}
