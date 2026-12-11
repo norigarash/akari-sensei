@@ -13,15 +13,30 @@ import {
 import {
   freeDiagnosisQuestions,
   type ChoiceId,
+  type DiagnosisQuestion,
 } from '@/data/free-diagnosis-questions';
 import { maxQuestionCount } from '@/app/precise-diagnosis/adaptive';
+import { WithSubjectChoice } from '@/app/_components/subject-picker';
+import {
+  filterBySubjects,
+  type SubjectChoice,
+} from '@/app/_components/subject-store';
 import {
   trackDiagnosisCompleted,
   trackQuestionAnswered,
 } from './progress-tracking';
 
 export default function DiagnosisQuiz() {
-  const questions = freeDiagnosisQuestions;
+  return (
+    <WithSubjectChoice>
+      {(choice) => <QuizBody choice={choice} />}
+    </WithSubjectChoice>
+  );
+}
+
+/** 選んだ教科の問題だけを出す（両方で10問、1教科だけなら5問） */
+function QuizBody({ choice }: { choice: SubjectChoice }) {
+  const questions = filterBySubjects(freeDiagnosisQuestions, choice);
   const total = questions.length;
 
   const [index, setIndex] = useState(0);
@@ -41,7 +56,7 @@ export default function DiagnosisQuiz() {
           </>
         }
       >
-        <PreciseDiagnosisGuide />
+        <PreciseDiagnosisGuide pool={questions} />
       </DiagnosisResult>
     );
   }
@@ -119,7 +134,11 @@ export default function DiagnosisQuiz() {
 }
 
 /** 結果画面の下に出す、精密診断への案内 */
-function PreciseDiagnosisGuide() {
+function PreciseDiagnosisGuide({
+  pool,
+}: {
+  pool: readonly DiagnosisQuestion[];
+}) {
   return (
     <section className="card border-2 border-primary-lighter">
       <h2>もっとくわしく知りたい？</h2>
@@ -127,7 +146,7 @@ function PreciseDiagnosisGuide() {
         30〜50問で、単元ごとの理解度マップと4週間の学習プランが分かるよ。あなたの答えに合わせて、問題のむずかしさを変えていくね。
       </p>
       <p className="mt-2 text-foreground-sub">
-        いまは試作版だから、問題は最大{maxQuestionCount(freeDiagnosisQuestions)}
+        いまは試作版だから、問題は最大{maxQuestionCount(pool)}
         問で、理解度マップと学習プランはまだ準備中なの。先にお試しでやってみてね！
       </p>
       <Link

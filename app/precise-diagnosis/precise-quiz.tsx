@@ -22,12 +22,14 @@ import {
   pickNextQuestion,
   shouldFinish,
 } from './adaptive';
+import { WithSubjectChoice } from '@/app/_components/subject-picker';
+import {
+  filterBySubjects,
+  type SubjectChoice,
+} from '@/app/_components/subject-store';
 import LearningJourney from './learning-journey';
 import { computeUnderstanding } from './understanding';
 import UnderstandingMap from './understanding-map';
-
-/** 精密診断で使う問題（今は無料診断の10問だけ） */
-const POOL: readonly DiagnosisQuestion[] = freeDiagnosisQuestions;
 
 const LEVEL_LABELS: Record<Difficulty, string> = {
   1: 'やさしい',
@@ -36,9 +38,22 @@ const LEVEL_LABELS: Record<Difficulty, string> = {
 };
 
 export default function PreciseQuiz() {
+  return (
+    <WithSubjectChoice>
+      {(choice) => <QuizBody choice={choice} />}
+    </WithSubjectChoice>
+  );
+}
+
+function QuizBody({ choice }: { choice: SubjectChoice }) {
+  // 精密診断で使う問題（今は無料診断の問題のうち、選んだ教科だけ）
+  const pool: readonly DiagnosisQuestion[] = filterBySubjects(
+    freeDiagnosisQuestions,
+    choice,
+  );
   // 出した問題のIDを、出した順に並べたもの
   const [askedIds, setAskedIds] = useState<string[]>(() => {
-    const first = pickNextQuestion(POOL, [], START_LEVEL);
+    const first = pickNextQuestion(pool, [], START_LEVEL);
     return first ? [first.id] : [];
   });
   const [index, setIndex] = useState(0);
@@ -46,13 +61,13 @@ export default function PreciseQuiz() {
   const [finished, setFinished] = useState(false);
 
   const asked = askedIds
-    .map((id) => POOL.find((q) => q.id === id))
+    .map((id) => pool.find((q) => q.id === id))
     .filter((q): q is DiagnosisQuestion => q !== undefined);
-  const maxCount = maxQuestionCount(POOL);
+  const maxCount = maxQuestionCount(pool);
 
   if (finished || asked.length === 0) {
     const { next } = levelTrail(asked, answers);
-    const units = computeUnderstanding(asked, answers, POOL);
+    const units = computeUnderstanding(asked, answers, pool);
     return (
       <DiagnosisResult
         questions={asked}
@@ -81,7 +96,7 @@ export default function PreciseQuiz() {
         {/* 結果のあとに、単元ごとの理解度マップを出す（並びは教科書の順） */}
         <UnderstandingMap units={units} />
         {/* そのあとに、4週間の学習プラン・目標・ゲート */}
-        <LearningJourney units={units} pool={POOL} />
+        <LearningJourney units={units} pool={pool} choice={choice} />
       </DiagnosisResult>
     );
   }
@@ -93,7 +108,7 @@ export default function PreciseQuiz() {
   const isNewest = index === asked.length - 1;
   const level = levelTrail(asked, answers).levels[index];
   // 最後に出した問題に答えていて、もう次がないときは「診断を終える」
-  const isLast = isNewest && answered && shouldFinish(POOL, asked, answers);
+  const isLast = isNewest && answered && shouldFinish(pool, asked, answers);
 
   function choose(choiceId: ChoiceId) {
     // 診断なので、一度答えた問題は答えを変えられないようにする
@@ -110,11 +125,11 @@ export default function PreciseQuiz() {
     if (!isNewest) {
       // 前に戻っていたときは、もう出してある次の問題へ進むだけ
       setIndex((i) => i + 1);
-    } else if (shouldFinish(POOL, asked, answers)) {
+    } else if (shouldFinish(pool, asked, answers)) {
       setFinished(true);
     } else {
       const next = pickNextQuestion(
-        POOL,
+        pool,
         asked,
         levelTrail(asked, answers).next,
       );

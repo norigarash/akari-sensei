@@ -5,6 +5,11 @@
  */
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ProgressBar, SUBJECT_LABELS } from '@/app/_components/diagnosis-ui';
+import {
+  subjectsOf,
+  type SubjectChoice,
+} from '@/app/_components/subject-store';
+import { CHOICE_LABELS } from '@/app/_components/subject-picker';
 import type {
   DiagnosisQuestion,
   Subject,
@@ -25,20 +30,29 @@ import {
 } from './learning-store';
 import type { UnitUnderstanding } from './understanding';
 
-const SUBJECT_ORDER: readonly Subject[] = ['math', 'english'];
 const MAX_SMALL_GOALS = 5;
 
 export default function LearningJourney({
   units,
   pool,
+  choice,
 }: {
   units: readonly UnitUnderstanding[];
   pool: readonly DiagnosisQuestion[];
+  choice: SubjectChoice;
 }) {
+  // 選んだ教科のゲートだけを出す
+  const subjects = subjectsOf(choice);
+  const gates = LEARNING_GATES.filter((g) => subjects.includes(g.subject));
   // 最初に1回だけ：保存した内容を読んで、今回の診断でクリアしたゲートを足す
   const [boot] = useState(() => {
     const saved = loadLearningState();
-    const newlyCleared = autoClearedGateIds(units, pool, saved.clearedGates);
+    const newlyCleared = autoClearedGateIds(
+      units,
+      pool,
+      saved.clearedGates,
+      gates,
+    );
     return {
       state: {
         ...saved,
@@ -74,7 +88,8 @@ export default function LearningJourney({
       <section className="card border-2 border-primary-lighter">
         <h2>ここからは作戦会議！</h2>
         <p className="mt-2">
-          診断の結果をもとに、これからの4週間の進め方を考えたよ。目標を立てて、1段ずつクリアしていこうね。あかり先生がずっと応援してるから！
+          診断の結果をもとに、選んだ教科（{CHOICE_LABELS[choice]}
+          ）の4週間の進め方を考えたよ。目標を立てて、1段ずつクリアしていこうね。あかり先生がずっと応援してるから！
         </p>
       </section>
 
@@ -99,6 +114,8 @@ export default function LearningJourney({
 
       <GateMap
         pool={pool}
+        gates={gates}
+        subjects={subjects}
         clearedGates={state.clearedGates}
         newlyCleared={boot.newlyCleared}
         onToggleManual={(gateId) =>
@@ -404,11 +421,15 @@ function GoalsPanel({
 
 function GateMap({
   pool,
+  gates: shownGates,
+  subjects,
   clearedGates,
   newlyCleared,
   onToggleManual,
 }: {
   pool: readonly DiagnosisQuestion[];
+  gates: readonly LearningGate[];
+  subjects: readonly Subject[];
   clearedGates: string[];
   newlyCleared: string[];
   onToggleManual: (gateId: string) => void;
@@ -421,7 +442,7 @@ function GateMap({
       ? [manualCleared]
       : []),
   ].filter((id) => clearedGates.includes(id));
-  const newlyClearedGates = LEARNING_GATES.filter((g) =>
+  const newlyClearedGates = shownGates.filter((g) =>
     celebrateIds.includes(g.id),
   );
 
@@ -433,7 +454,7 @@ function GateMap({
       </p>
 
       {newlyClearedGates.map((gate) => {
-        const nextGate = LEARNING_GATES.find(
+        const nextGate = shownGates.find(
           (g) =>
             g.subject === gate.subject &&
             !clearedGates.includes(g.id) &&
@@ -450,8 +471,8 @@ function GateMap({
         );
       })}
 
-      {SUBJECT_ORDER.map((subject) => {
-        const gates = LEARNING_GATES.filter((g) => g.subject === subject);
+      {subjects.map((subject) => {
+        const gates = shownGates.filter((g) => g.subject === subject);
         const clearedCount = gates.filter((g) =>
           clearedGates.includes(g.id),
         ).length;

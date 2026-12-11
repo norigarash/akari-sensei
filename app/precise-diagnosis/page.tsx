@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import { freeDiagnosisQuestions } from '@/data/free-diagnosis-questions';
-import { MAX_QUESTIONS, MIN_QUESTIONS, maxQuestionCount } from './adaptive';
+import { MAX_QUESTIONS, MIN_QUESTIONS } from './adaptive';
 import PreciseQuiz from './precise-quiz';
 
 export const metadata: Metadata = {
   title: '精密診断｜あかり先生（AI家庭教師）',
   description:
-    '正解・不正解に合わせて問題のむずかしさが変わる精密診断。英語と数学の理解度を、あかり先生がくわしく見ます。',
+    '正解・不正解に合わせて問題のむずかしさが変わる精密診断。選んだ教科の理解度を、あかり先生がくわしく見ます。',
 };
 
 export default function PreciseDiagnosisPage() {
@@ -17,8 +16,8 @@ export default function PreciseDiagnosisPage() {
         あなたに合わせて、問題のむずかしさを変えていくよ。正解したら少しむずかしく、間違えたら少しやさしくするから、あせらず1問ずつ解いてみてね。
       </p>
       <p className="mt-3 rounded-card bg-primary-soft px-4 py-3 text-foreground-sub">
-        いまは試作版だから、問題は最大{maxQuestionCount(freeDiagnosisQuestions)}
-        問だよ。問題がそろったら、{MIN_QUESTIONS}〜{MAX_QUESTIONS}
+        いまは試作版だから、問題は最大で、英語と数学の両方なら10問、1教科だけなら5問だよ。問題がそろったら、
+        {MIN_QUESTIONS}〜{MAX_QUESTIONS}
         問でもっとくわしく見てあげられるからね。
       </p>
       <div className="mt-6">

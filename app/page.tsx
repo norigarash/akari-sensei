@@ -1,10 +1,8 @@
 import Link from 'next/link';
-import { maxQuestionCount } from '@/app/precise-diagnosis/adaptive';
-import { freeDiagnosisQuestions } from '@/data/free-diagnosis-questions';
 
 const FREE_DIAGNOSIS_POINTS = [
-  '無料で10問、診断できるよ',
-  '数学5問・英語5問で、だいたい10分',
+  '教科は、英語・数学・両方から選べるよ（あとから変えてもOK）',
+  '英語と数学の両方なら10問、1教科だけなら5問だよ',
   '終わったら、あなたの弱点を教えてあげるね',
 ];
 
@@ -51,8 +49,7 @@ export default function Home() {
       {/* 精密診断の案内（無料診断より控えめに出す） */}
       <section className="rounded-card bg-primary-soft px-4 py-4">
         <p className="text-foreground-sub">
-          もっとくわしく知りたい人には、精密診断もあるよ。正解・不正解に合わせて、問題のむずかしさを変えていくね。いまは試作版だから、問題は最大
-          {maxQuestionCount(freeDiagnosisQuestions)}問なの。
+          もっとくわしく知りたい人には、精密診断もあるよ。正解・不正解に合わせて、問題のむずかしさを変えていくね。いまは試作版だから、問題は最大で、両方なら10問、1教科だけなら5問なの。
         </p>
         <Link href="/precise-diagnosis" className="btn-secondary mt-3 w-full">
           精密診断をやってみる
