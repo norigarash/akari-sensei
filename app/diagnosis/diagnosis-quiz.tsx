@@ -34,16 +34,18 @@ type QuizQuestion = {
 };
 
 function toQuizQuestion(q: DiagnosisQuestion): QuizQuestion {
+  // 本物のデータは、問題文の2行目以降に式や英文が入っている。
+  const [first, ...rest] = q.question.split('\n');
   return {
     subject: q.subject,
     unit: q.unit,
-    question: q.question,
-    expression: q.expression ?? '',
+    question: first,
+    expression: rest.join('\n'),
     choices: q.choices.map((c) => ({
       text: c.text,
-      misconception: c.misconception,
+      misconception: c.misconception?.explanation,
     })),
-    answerIndex: q.answerIndex,
+    answerIndex: q.choices.findIndex((c) => c.id === q.answer),
     explanation: q.explanation,
   };
 }
@@ -76,7 +78,7 @@ export default function DiagnosisQuiz() {
 
   const score = useMemo(
     () =>
-      answers.reduce(
+      answers.reduce<number>(
         (sum, a, i) => sum + (a === questions[i].answerIndex ? 1 : 0),
         0,
       ),
@@ -272,7 +274,7 @@ function DiagnosisResult({
   onRetry: () => void;
 }) {
   const total = questions.length;
-  const score = answers.reduce(
+  const score = answers.reduce<number>(
     (sum, a, i) => sum + (a === questions[i].answerIndex ? 1 : 0),
     0,
   );
