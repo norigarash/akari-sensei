@@ -488,3 +488,13 @@
   border-color: var(--color-error);
   background-color: var(--color-error-soft);
 }
+main {
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  padding-bottom: 2rem;
+}
+.bubble {
+  min-width: 0;
+}
