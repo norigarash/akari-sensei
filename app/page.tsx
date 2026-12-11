@@ -1,62 +1,81 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { maxQuestionCount } from '@/app/precise-diagnosis/adaptive';
-import { freeDiagnosisQuestions } from '@/data/free-diagnosis-questions';
-
-const FREE_DIAGNOSIS_POINTS = [
-  '無料で10問、診断できるよ',
-  '数学5問・英語5問で、だいたい10分',
-  '終わったら、あなたの弱点を教えてあげるね',
-];
+import JaText from './_components/ja-text';
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-10">
-      <header>
-        <h1>
-          {/* 幅が足りないときは「（AI家庭教師）」の前で折り返す */}
-          <span className="whitespace-nowrap">あかり先生</span>
-          <span className="whitespace-nowrap">（AI家庭教師）</span>
-        </h1>
-        <p className="mt-3 text-foreground-sub">
-          {/* 言葉の途中で折り返さないよう、区切りのいいところだけで折り返す */}
-          <span className="whitespace-nowrap">はじめまして、</span>
-          <span className="whitespace-nowrap">あかり先生だよ。</span>
-          <span className="whitespace-nowrap">中学生の高校受験、</span>
-          <span className="whitespace-nowrap">英語と数学を</span>
-          <span className="whitespace-nowrap">一緒にがんばろう！</span>
-        </p>
+    <main>
+      <header className="top-header">
+        <span className="logo-mark" aria-hidden="true">
+          🏮
+        </span>
+        <span className="brand">
+          <JaText text="あかり先生" />
+          <small>
+            <JaText text="AI家庭教師" /> ・ 中学生の高校受験
+          </small>
+        </span>
       </header>
 
-      {/* 無料診断の案内 */}
-      <section className="card border-2 border-primary-lighter">
-        <h2>まずは無料診断から</h2>
-        <ul className="mt-4 flex flex-col gap-3">
-          {FREE_DIAGNOSIS_POINTS.map((point) => (
-            <li key={point} className="flex items-start gap-3">
-              <span
-                aria-hidden="true"
-                className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft font-bold text-primary"
-              >
-                ✓
-              </span>
-              <span>{point}</span>
-            </li>
-          ))}
-        </ul>
-        <Link href="/diagnosis" className="btn-primary mt-6 w-full">
-          無料診断をはじめる
-        </Link>
+      <section className="hero">
+        <Image
+          className="hero-img"
+          src="/akari-sensei.webp"
+          alt="あかり先生のイラスト。オレンジ色の髪のやさしいお姉さんが、ちょうちんを持っている。"
+          width={560}
+          height={700}
+          priority
+        />
+        <h1 className="hero-title">
+          はじめまして、
+          <br />
+          <span style={{ whiteSpace: 'nowrap' }}>あかり先生だよ。</span>
+        </h1>
+        <p className="hero-sub">
+          中学生の高校受験、英語と数学を
+          <strong>
+            <span style={{ whiteSpace: 'nowrap' }}>一緒にがんばろう！</span>
+          </strong>
+        </p>
+        <div className="speech">
+          <Image
+            className="akari-mini"
+            src="/akari-sensei-avatar.webp"
+            alt=""
+            width={44}
+            height={44}
+          />
+          <div className="bubble">
+            <span className="bubble-who">あかり先生</span>
+            診断はテストじゃないから、気楽にね。間違えても大丈夫。どこでつまずくかが分かると、次に何をすればいいかがはっきりするよ。
+          </div>
+        </div>
       </section>
 
-      {/* 精密診断の案内（無料診断より控えめに出す） */}
-      <section className="rounded-card bg-primary-soft px-4 py-4">
-        <p className="text-foreground-sub">
-          もっとくわしく知りたい人には、精密診断もあるよ。正解・不正解に合わせて、問題のむずかしさを変えていくね。いまは試作版だから、問題は最大
-          {maxQuestionCount(freeDiagnosisQuestions)}問なの。
-        </p>
-        <Link href="/precise-diagnosis" className="btn-secondary mt-3 w-full">
-          精密診断をやってみる
+      <section className="card">
+        <h2>まずは無料診断から</h2>
+        <ul className="check-list">
+          <li>無料で10問、診断できるよ</li>
+          <li>数学5問・英語5問で、だいたい10分</li>
+          <li>終わったら、あなたの弱点を教えてあげるね</li>
+        </ul>
+        <Link href="/diagnosis" className="btn-primary">
+          無料診断をはじめる
         </Link>
+        <p className="note">
+          もっとくわしく診断できる精密診断は、いま準備中なの。もう少し待っててね。
+        </p>
+      </section>
+
+      <section className="card">
+        <h2>診断の流れ</h2>
+        <ul className="check-list">
+          <li>1問ずつ出るよ。タップで答えてね</li>
+          <li>
+            答えるたびに、正解・不正解と「なぜ間違えやすいか」の解説が出るよ
+          </li>
+          <li>範囲は中1・中2の大切な単元だけ</li>
+        </ul>
       </section>
     </main>
   );

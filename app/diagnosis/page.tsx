@@ -4,19 +4,17 @@ import DiagnosisQuiz from './diagnosis-quiz';
 export const metadata: Metadata = {
   title: '無料診断｜あかり先生（AI家庭教師）',
   description:
-    '英語と数学、全10問の無料診断。どこでつまずいているかを、あかり先生が見つけます。',
+    'はじめまして、あかり先生だよ。数学5問・英語5問、だいたい10分で、今の「つまずきポイント」が分かる無料診断だよ。',
 };
 
 export default function DiagnosisPage() {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
+    <main>
       <h1>無料診断</h1>
-      <p className="mt-1 text-foreground-sub">
+      <p>
         英語と数学、ぜんぶで10問だよ。わからないときは、いちばん近いと思うものを選んでね。間違えても大丈夫、あかり先生がちゃんと教えるから！
       </p>
-      <div className="mt-6">
-        <DiagnosisQuiz />
-      </div>
+      <DiagnosisQuiz />
     </main>
   );
 }

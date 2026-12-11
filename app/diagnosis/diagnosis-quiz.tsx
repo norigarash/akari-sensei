@@ -1,143 +1,391 @@
 'use client';
 
-import Link from 'next/link';
-import { useState } from 'react';
-import {
-  DiagnosisResult,
-  Feedback,
-  ProgressBar,
-  QuestionCard,
-  QuestionNav,
-  type Answers,
-} from '@/app/_components/diagnosis-ui';
+import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import {
   freeDiagnosisQuestions,
-  type ChoiceId,
-} from '@/data/free-diagnosis-questions';
-import { maxQuestionCount } from '@/app/precise-diagnosis/adaptive';
-import {
-  trackDiagnosisCompleted,
-  trackQuestionAnswered,
-} from './progress-tracking';
+  type DiagnosisQuestion,
+} from '../../data/free-diagnosis-questions';
+import JaText from '../_components/ja-text';
+
+// ---------------------------------------------------------------------------
+// データの読み方（アダプタ）
+// data/free-diagnosis-questions.ts が次の形であることを前提にしています。
+// もしリポジトリのファイルのフィールド名がちがう場合は、
+// この toQuizQuestion の中だけを直してください。ほかの場所は触りません。
+//   question.subject: 'math' | 'english'
+//   question.unit: 単元名（例: '正負の数'）
+//   question.question: 問題文（例: '次の計算をしましょう。'）
+//   question.expression: 式や英文（例: '(−3) − (−8) + (−2)'）※ない問題もあります
+//   question.choices: 4つの選択肢。{ text, misconception?, explanation? }
+//     - 正解の選択肢には misconception がありません
+//     - まちがいの選択肢には「どこでつまずいたか」の misconception があります
+//   question.answerIndex: 正解の選択肢の番号（0〜3）
+//   question.explanation: あかり先生の解説
+// ---------------------------------------------------------------------------
+type QuizQuestion = {
+  subject: 'math' | 'english';
+  unit: string;
+  question: string;
+  expression: string;
+  choices: { text: string; misconception?: string }[];
+  answerIndex: number;
+  explanation: string;
+};
+
+function toQuizQuestion(q: DiagnosisQuestion): QuizQuestion {
+  return {
+    subject: q.subject,
+    unit: q.unit,
+    question: q.question,
+    expression: q.expression ?? '',
+    choices: q.choices.map((c) => ({
+      text: c.text,
+      misconception: c.misconception,
+    })),
+    answerIndex: q.answerIndex,
+    explanation: q.explanation,
+  };
+}
+
+const PRAISE = [
+  'すごい！よくできたね',
+  'やったね！その調子',
+  '正解！さすがだね',
+  'ばっちり！先生もうれしいな',
+];
+const MARKS = ['ア', 'イ', 'ウ', 'エ'];
 
 export default function DiagnosisQuiz() {
-  const questions = freeDiagnosisQuestions;
+  const questions = useMemo(
+    () => freeDiagnosisQuestions.map(toQuizQuestion),
+    [],
+  );
   const total = questions.length;
-
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Answers>({});
+  // answers[i] は i 問目に選んだ選択肢の番号。まだ答えていない問いは null。
+  // 点数はここから毎回数え直すので、戻って進み直しても二重になりません。
+  const [answers, setAnswers] = useState<(number | null)[]>(() =>
+    questions.map(() => null),
+  );
   const [finished, setFinished] = useState(false);
+
+  const question = questions[index];
+  const answered = answers[index] !== null;
+  const chosen = answers[index];
+
+  const score = useMemo(
+    () =>
+      answers.reduce(
+        (sum, a, i) => sum + (a === questions[i].answerIndex ? 1 : 0),
+        0,
+      ),
+    [answers, questions],
+  );
+
+  function choose(choiceIndex: number) {
+    if (answered) return;
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[index] = choiceIndex;
+      return next;
+    });
+  }
+
+  function goNext() {
+    if (!answered) return;
+    if (index === total - 1) {
+      setFinished(true);
+    } else {
+      setIndex(index + 1);
+    }
+  }
+
+  function goBack() {
+    if (index > 0) setIndex(index - 1);
+  }
+
+  function retry() {
+    setAnswers(questions.map(() => null));
+    setIndex(0);
+    setFinished(false);
+  }
 
   if (finished) {
     return (
       <DiagnosisResult
         questions={questions}
         answers={answers}
-        title={
-          <>
-            {/* 幅が足りないときは「！」のあとで折り返す */}
-            <span className="whitespace-nowrap">おつかれさま！</span>
-            <span className="whitespace-nowrap">診断が終わったよ</span>
-          </>
-        }
-      >
-        <PreciseDiagnosisGuide />
-      </DiagnosisResult>
+        onRetry={retry}
+      />
     );
   }
 
-  const question = questions[index];
-  const selectedId = answers[question.id];
-  const answered = selectedId !== undefined;
-  const isFirst = index === 0;
-  const isLast = index === total - 1;
-
-  function choose(choiceId: ChoiceId) {
-    // 診断なので、一度答えた問題は答えを変えられないようにする
-    if (answered) return;
-    setAnswers((prev) =>
-      prev[question.id] !== undefined
-        ? prev
-        : { ...prev, [question.id]: choiceId },
-    );
-    // 何問目まで答えたかを記録する（1問につき1回だけ）
-    trackQuestionAnswered(index + 1);
-  }
-
-  function goNext() {
-    if (!answered) return;
-    if (isLast) {
-      setFinished(true);
-      trackDiagnosisCompleted();
-    } else {
-      setIndex((i) => i + 1);
-    }
-    window.scrollTo({ top: 0 });
-  }
-
-  function goPrev() {
-    if (isFirst) return;
-    setIndex((i) => i - 1);
-    window.scrollTo({ top: 0 });
-  }
+  const isCorrect = chosen === question.answerIndex;
+  const wrongChoice =
+    chosen !== null && !isCorrect ? question.choices[chosen] : null;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <p className="font-bold">
-          第{index + 1}問{' '}
-          <span className="text-foreground-muted">/ {total}問</span>
+    <div>
+      <button
+        type="button"
+        className="back-btn"
+        onClick={goBack}
+        disabled={index === 0}
+      >
+        ← 前の問題へ
+      </button>
+
+      <div className="progress-row">
+        <span>
+          第{index + 1}問 / {total}問
+        </span>
+        <span>{score}問 正解</span>
+      </div>
+      <div
+        className="progress-bar"
+        role="progressbar"
+        aria-valuenow={index}
+        aria-valuemax={total}
+      >
+        <div style={{ width: `${(index / total) * 100}%` }} />
+      </div>
+
+      <div className="card">
+        <div>
+          <span
+            className={`chip ${question.subject === 'math' ? 'chip-math' : 'chip-eng'}`}
+          >
+            {question.subject === 'math' ? '数学' : '英語'}
+          </span>
+          <span className="chip">{question.unit}</span>
+        </div>
+        <p className="q-text">
+          <JaText text={question.question} />
+          {question.expression && (
+            <>
+              <br />
+              <span style={{ whiteSpace: 'nowrap' }}>
+                {question.expression}
+              </span>
+            </>
+          )}
         </p>
-        <ProgressBar current={index + 1} max={total} label="診断の進み具合" />
-      </div>
 
-      <QuestionCard
-        question={question}
-        selectedId={selectedId}
-        onChoose={choose}
-      />
+        <div>
+          {question.choices.map((choice, i) => {
+            const isAnswer = i === question.answerIndex;
+            const isChosen = i === chosen;
+            const className = [
+              'choice',
+              answered && isAnswer ? 'choice-correct' : '',
+              answered && isChosen && !isAnswer ? 'choice-wrong' : '',
+              answered && !isAnswer && !isChosen ? 'choice-dim' : '',
+            ].join(' ');
+            return (
+              <button
+                key={i}
+                type="button"
+                className={className}
+                onClick={() => choose(i)}
+                disabled={answered}
+              >
+                <span className="choice-mark">{MARKS[i]}</span>
+                <span>
+                  <JaText text={choice.text} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-      <div aria-live="polite">
         {answered && (
-          <Feedback
-            question={question}
-            questionNumber={index + 1}
-            selectedId={selectedId}
-          />
+          <div
+            className={
+              isCorrect ? 'feedback feedback-good' : 'feedback feedback-bad'
+            }
+          >
+            <h3>
+              {isCorrect
+                ? `○ ${PRAISE[index % PRAISE.length]}`
+                : '× ざんねん…でも、ここがポイントだよ'}
+            </h3>
+            {wrongChoice?.misconception && (
+              <p>
+                <JaText text={wrongChoice.misconception} />
+              </p>
+            )}
+            <p>
+              <JaText text={question.explanation} />
+            </p>
+          </div>
         )}
+
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={goNext}
+          disabled={!answered}
+        >
+          {index === total - 1 ? '診断を終える' : '次の問題へ'}
+        </button>
       </div>
 
-      <QuestionNav
-        canGoPrev={!isFirst}
-        canGoNext={answered}
-        isLast={isLast}
-        onPrev={goPrev}
-        onNext={goNext}
+      <AkariBubble
+        text={
+          answered
+            ? isCorrect
+              ? 'その調子！次も一緒にがんばろう！'
+              : '大丈夫、ここで覚えれば次はできるよ。'
+            : 'わからないときは、いちばん近いと思うものを選んでね。間違えても大丈夫、あかり先生がちゃんと教えるから！'
+        }
       />
     </div>
   );
 }
 
-/** 結果画面の下に出す、精密診断への案内 */
-function PreciseDiagnosisGuide() {
+function AkariBubble({ text }: { text: string }) {
   return (
-    <section className="card border-2 border-primary-lighter">
-      <h2>もっとくわしく知りたい？</h2>
-      <p className="mt-2">
-        30〜50問で、単元ごとの理解度マップと4週間の学習プランが分かるよ。あなたの答えに合わせて、問題のむずかしさを変えていくね。
+    <div className="speech">
+      <Image
+        className="akari-mini"
+        src="/akari-sensei-avatar.webp"
+        alt=""
+        width={44}
+        height={44}
+      />
+      <div className="bubble">
+        <span className="bubble-who">あかり先生</span>
+        <JaText text={text} />
+      </div>
+    </div>
+  );
+}
+
+function DiagnosisResult({
+  questions,
+  answers,
+  onRetry,
+}: {
+  questions: QuizQuestion[];
+  answers: (number | null)[];
+  onRetry: () => void;
+}) {
+  const total = questions.length;
+  const score = answers.reduce(
+    (sum, a, i) => sum + (a === questions[i].answerIndex ? 1 : 0),
+    0,
+  );
+  const bySubject = (subject: 'math' | 'english') => {
+    const list = questions
+      .map((q, i) => ({ q, i }))
+      .filter(({ q }) => q.subject === subject);
+    const ok = list.filter(({ q, i }) => answers[i] === q.answerIndex).length;
+    return { ok, total: list.length };
+  };
+  const math = bySubject('math');
+  const english = bySubject('english');
+  const wrong = questions
+    .map((q, i) => ({ q, i }))
+    .filter(({ q, i }) => answers[i] !== q.answerIndex);
+  const weakUnits = [...new Set(wrong.map(({ q }) => q.unit))];
+
+  return (
+    <div>
+      <div className="card">
+        <h2>おつかれさま！診断が終わったよ</h2>
+        <p className="score-big">
+          {score} <small>/ {total}問 正解</small>
+        </p>
+        <div className="breakdown">
+          <div className="breakdown-row">
+            <span>数学</span>
+            <span>
+              {math.ok} / {math.total}問
+            </span>
+          </div>
+          <div className="progress-bar">
+            <div style={{ width: `${(math.ok / math.total) * 100}%` }} />
+          </div>
+          <div className="breakdown-row">
+            <span>英語</span>
+            <span>
+              {english.ok} / {english.total}問
+            </span>
+          </div>
+          <div className="progress-bar">
+            <div style={{ width: `${(english.ok / english.total) * 100}%` }} />
+          </div>
+        </div>
+
+        <h3>あなたの弱点</h3>
+        {weakUnits.length === 0 ? (
+          <p>弱点は見つかりませんでした。全問正解なんて、すごすぎるよ…！</p>
+        ) : (
+          <>
+            <div className="weak-chips">
+              {weakUnits.map((unit) => (
+                <span key={unit} className="weak-chip">
+                  <JaText text={unit} />
+                </span>
+              ))}
+            </div>
+            <p>
+              間違えた問題の単元だよ。ここから復習していこうね。
+              <strong>一緒にがんばろう！</strong>
+            </p>
+          </>
+        )}
+      </div>
+
+      {wrong.length > 0 && (
+        <div className="card">
+          <h2>間違えた問題をもう一度見てみよう</h2>
+          <p>問題をタップすると、正しい答えと解説が見られるよ。</p>
+          {wrong.map(({ q, i }) => {
+            const mine = q.choices[answers[i] ?? -1];
+            const correct = q.choices[q.answerIndex];
+            return (
+              <details key={i} className="review">
+                <summary>
+                  {q.subject === 'math' ? '数学' : '英語'}・{q.unit}：
+                  {q.expression || q.question}
+                </summary>
+                <div className="review-body">
+                  <p className="ans-correct">○ 正しい答え：{correct.text}</p>
+                  <p className="ans-yours">
+                    × あなたの答え：{mine?.text ?? '—'}
+                  </p>
+                  {mine?.misconception && (
+                    <p>
+                      <JaText text={mine.misconception} />
+                    </p>
+                  )}
+                  <p>
+                    <JaText text={q.explanation} />
+                  </p>
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      )}
+
+      <AkariBubble
+        text={
+          weakUnits.length === 0
+            ? '全問正解なんて、すごすぎるよ…！この調子で、一緒にがんばろう！'
+            : `10問だけでも、ここまで見えてきたよ。弱点は「${weakUnits.join('」「')}」だね。1つずつ照らしていこうね。一緒にがんばろう！`
+        }
+      />
+
+      <div style={{ height: 16 }} />
+      <button type="button" className="btn-primary" onClick={onRetry}>
+        もう一度診断する
+      </button>
+      <p className="note">
+        もっとくわしく知りたい？精密診断は、いま準備中なの。もう少し待っててね。
       </p>
-      <p className="mt-2 text-foreground-sub">
-        いまは試作版だから、問題は最大{maxQuestionCount(freeDiagnosisQuestions)}
-        問で、理解度マップと学習プランはまだ準備中なの。先にお試しでやってみてね！
-      </p>
-      <Link
-        href="/precise-diagnosis"
-        className="btn-primary mt-4 w-full flex-wrap"
-      >
-        {/* 幅が足りないときは「（精密診断）」の前で折り返す */}
-        <span className="whitespace-nowrap">もっとくわしく診断する</span>
-        <span className="whitespace-nowrap">（精密診断）</span>
-      </Link>
-    </section>
+    </div>
   );
 }
