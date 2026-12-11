@@ -187,7 +187,7 @@ export default function DiagnosisQuiz() {
                 disabled={answered}
               >
                 <span className="choice-mark">{MARKS[i]}</span>
-                <span>
+                <span className="choice-text">
                   <JaText text={choice.text} />
                 </span>
                 {answered && isAnswer && (

@@ -345,6 +345,7 @@
 
 .choice {
   display: flex;
+  flex-wrap: wrap; /* せまい画面では「○ 正解」「× えらんだ答え」が次の行に下がる */
   align-items: center;
   gap: 0.75rem;
   width: 100%;
@@ -392,6 +393,11 @@
 .choice-dim {
   border-style: dashed;
   background-color: var(--color-background);
+}
+/* 選択肢の文：最低でも8rem（128px）はとる。足りなくなったら、右の「○」「×」のほうが次の行に下がる */
+.choice-text {
+  flex: 1 1 8rem;
+  min-width: 0;
 }
 .choice-result {
   flex: none;
