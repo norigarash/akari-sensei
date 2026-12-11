@@ -44,14 +44,18 @@
 
   /* ===== 文字の大きさ =====
    * スマホ（390px幅）でも小さくならないよう、本文は16px以上にする。
-   * 使い方：text-title / text-heading / text-body / text-small
+   * 使い方：text-title / text-hero / text-heading / text-lead / text-body / text-small
    */
   --text-title: 2.5rem; /* 40px：画面のタイトル */
   --text-title--line-height: 1.3;
   --text-title--font-weight: 700;
+  --text-hero: 1.75rem; /* 28px：トップの大きな見出し */
+  --text-hero--line-height: 1.4;
   --text-heading: 1.5rem; /* 24px：見出し */
   --text-heading--line-height: 1.4;
   --text-heading--font-weight: 700;
+  --text-lead: 1.125rem; /* 18px：問題文など、本文より少し目立たせたい文 */
+  --text-lead--line-height: 1.7;
   --text-body: 1rem; /* 16px：本文（これより小さくしない） */
   --text-body--line-height: 1.7;
   --text-small: 0.875rem; /* 14px：注意書き・補足だけに使う */
@@ -98,7 +102,7 @@
   input,
   textarea,
   select {
-    font-size: max(1rem, 1em);
+    font-size: max(var(--text-body), 1em);
   }
 
   /* キーボード操作のときに、どこを選んでいるか見えるようにする */
@@ -177,9 +181,8 @@
   padding: 1.5rem;
 }
 
-/* ===== 無料診断の磨き上げ用スタイル =====
- * とめこの試作版の見た目（オレンジ・クリーム・角丸）に合わせたもの。
- * 色は上の変数だけを使う。 */
+/* ===== 無料診断の画面用スタイル =====
+ * 色・文字サイズは上の変数だけを使う。 */
 .top-header {
   display: flex;
   align-items: center;
@@ -219,8 +222,8 @@
   margin: 0 auto 1rem;
 }
 .hero-title {
-  font-size: 1.75rem;
-  line-height: 1.4;
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
   font-weight: 800;
   color: var(--color-foreground);
 }
@@ -260,7 +263,7 @@
 .bubble-who {
   display: block;
   margin-bottom: 0.25rem;
-  font-size: 0.875rem;
+  font-size: var(--text-body);
   font-weight: 700;
   color: var(--color-primary);
 }
@@ -284,7 +287,8 @@
 }
 .note {
   margin-top: 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
   color: var(--color-foreground-muted);
 }
 
@@ -323,7 +327,7 @@
   border-radius: 999px;
   background-color: var(--color-primary-soft);
   color: var(--color-foreground-sub);
-  font-size: 0.875rem;
+  font-size: var(--text-body);
   font-weight: 700;
 }
 .chip-math {
@@ -334,13 +338,14 @@
 }
 .q-text {
   margin: 0.75rem 0 1rem;
-  font-size: 1.125rem;
+  font-size: var(--text-lead);
   font-weight: 700;
-  line-height: 1.7;
+  line-height: var(--text-lead--line-height);
 }
 
 .choice {
   display: flex;
+  flex-wrap: wrap; /* せまい画面では「○ 正解」「× えらんだ答え」が次の行に下がる */
   align-items: center;
   gap: 0.75rem;
   width: 100%;
@@ -357,6 +362,9 @@
     background-color 0.15s,
     border-color 0.15s;
 }
+.choice:disabled {
+  cursor: default;
+}
 .choice:hover:not(:disabled) {
   background-color: var(--color-primary-soft);
   border-color: var(--color-primary-lighter);
@@ -372,6 +380,7 @@
   background-color: var(--color-primary-soft);
   font-weight: 700;
 }
+/* 正解・間違いは、色だけでなく「○」「×」の記号でも伝える。文字は濃い茶のまま。 */
 .choice-correct {
   border-color: var(--color-success);
   background-color: var(--color-success-soft);
@@ -380,13 +389,49 @@
   border-color: var(--color-error);
   background-color: var(--color-error-soft);
 }
+/* 選ばなかった選択肢：文字の濃さはそのまま、背景をクリーム・ふちどりを点線にして区別する */
 .choice-dim {
-  opacity: 0.55;
+  border-style: dashed;
+  background-color: var(--color-background);
+}
+/* 選択肢の文：最低でも8rem（128px）はとる。足りなくなったら、右の「○」「×」のほうが次の行に下がる */
+.choice-text {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+.choice-result {
+  flex: none;
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+
+.feedback {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-button);
+  border: 2px solid var(--color-border);
+  color: var(--color-foreground);
+}
+.feedback h3 {
+  font-weight: 700;
+}
+.feedback p {
+  margin-top: 0.5rem;
+}
+.feedback-good {
+  border-color: var(--color-success);
+  background-color: var(--color-success-soft);
+}
+.feedback-bad {
+  border-color: var(--color-error);
+  background-color: var(--color-error-soft);
 }
 
 .score-big {
   text-align: center;
-  font-size: 2.5rem;
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
   font-weight: 800;
   color: var(--color-primary);
 }
@@ -406,7 +451,8 @@
   border-radius: 999px;
   background-color: var(--color-error-soft);
   border: 1px solid var(--color-error);
-  font-size: 0.875rem;
+  color: var(--color-foreground);
+  font-size: var(--text-body);
   font-weight: 700;
 }
 .review {
@@ -424,11 +470,21 @@
   margin-top: 0.5rem;
   line-height: 1.7;
 }
-.ans-correct {
-  color: var(--color-success);
+/* 文字は濃い茶のまま。-soft の背景・ふちどりと「○」「×」で、正解・間違いを伝える。 */
+.ans-correct,
+.ans-yours {
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-left: 4px solid;
+  border-radius: 0.25rem;
+  color: var(--color-foreground);
   font-weight: 700;
 }
+.ans-correct {
+  border-color: var(--color-success);
+  background-color: var(--color-success-soft);
+}
 .ans-yours {
-  color: var(--color-error);
-  font-weight: 700;
+  border-color: var(--color-error);
+  background-color: var(--color-error-soft);
 }

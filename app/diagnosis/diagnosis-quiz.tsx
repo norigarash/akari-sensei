@@ -10,18 +10,12 @@ import JaText from '../_components/ja-text';
 
 // ---------------------------------------------------------------------------
 // データの読み方（アダプタ）
-// data/free-diagnosis-questions.ts が次の形であることを前提にしています。
-// もしリポジトリのファイルのフィールド名がちがう場合は、
-// この toQuizQuestion の中だけを直してください。ほかの場所は触りません。
-//   question.subject: 'math' | 'english'
-//   question.unit: 単元名（例: '正負の数'）
-//   question.question: 問題文（例: '次の計算をしましょう。'）
-//   question.expression: 式や英文（例: '(−3) − (−8) + (−2)'）※ない問題もあります
-//   question.choices: 4つの選択肢。{ text, misconception?, explanation? }
-//     - 正解の選択肢には misconception がありません
-//     - まちがいの選択肢には「どこでつまずいたか」の misconception があります
-//   question.answerIndex: 正解の選択肢の番号（0〜3）
-//   question.explanation: あかり先生の解説
+// data/free-diagnosis-questions.ts の DiagnosisQuestion を、画面で使いやすい形に直す。
+//   question: 1行目が問題文、2行目以降が式や英文（ない問題もある）
+//             → question と expression に分ける
+//   choices:  { id, text, misconception?: { code, explanation } }
+//             → misconception は生徒向けの説明（explanation）だけを使う
+//   answer:   正解の選択肢の記号（'a'〜'd'）→ answerIndex（0〜3）に直す
 // ---------------------------------------------------------------------------
 type QuizQuestion = {
   subject: 'math' | 'english';
@@ -193,9 +187,15 @@ export default function DiagnosisQuiz() {
                 disabled={answered}
               >
                 <span className="choice-mark">{MARKS[i]}</span>
-                <span>
+                <span className="choice-text">
                   <JaText text={choice.text} />
                 </span>
+                {answered && isAnswer && (
+                  <span className="choice-result">○ 正解</span>
+                )}
+                {answered && isChosen && !isAnswer && (
+                  <span className="choice-result">× えらんだ答え</span>
+                )}
               </button>
             );
           })}
